@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Abendpause</title>
-<meta name="claude:search" content="Eine Abend-App mit kurzen Entspannungseinheiten von 4 bis 7 Minuten: Atemübungen, Yoga, Muskelentspannung, Fantasiereisen, Selbstmassage, Body-Scan und Tagesrückblick. Jede Einheit läuft Schritt für Schritt mit großen bewegten Bildern, Zeitanzeige und Anleitungstext; jeder Wochentag hat ein Thema, und die Varianten wechseln wöchentlich. Ruhiges, dunkles Nachtdesign, ähnlich einer Meditations- oder Achtsamkeits-App.">
+<meta name="claude:search" content="Eine Abend-App mit kurzen Entspannungseinheiten von 4 bis 7 Minuten: Atemübungen, Yoga, Muskelentspannung, Fantasiereisen, Selbstmassage, Body-Scan und Tagesrückblick. Jede Einheit läuft Schritt für Schritt mit großen bewegten Bildern, Klängen, Zeitanzeige und Anleitungstext; jeder Wochentag hat ein Thema, und die Varianten wechseln wöchentlich. Ruhiges, dunkles Nachtdesign, ähnlich einer Meditations- oder Achtsamkeits-App.">
 <style>
 :root{color-scheme:dark;--bg:#0b2330;--card:#12323f;--card2:#1a4150;--ink:#edf6f4;--mute:#a8c4c6;--fig:#d8edf2;--mat:#1d4757;--line:#35616f;--acc:#ff9d7e;--on:#0b2330}
 *{box-sizing:border-box;min-width:0}
@@ -117,7 +117,10 @@ textarea{resize:vertical}
 .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:20px}
 .ctl button{min-height:52px;border-radius:999px;border:0;background:var(--card2);font-weight:800}
 .ctl .primary{background:var(--acc);color:#2a1209}
-.fast{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mute);font-size:15px;min-height:44px}
+.opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.fast{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px;min-height:44px}
+.tog{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:800;font-size:15px}
+.tog[aria-pressed=false]{color:var(--mute)}
 .fast input{width:22px;height:22px;accent-color:var(--acc)}
 </style>
 <section id="player" class="band" hidden><div class="pl">
@@ -141,7 +144,7 @@ textarea{resize:vertical}
 </div>
 <div id="slot-list" class="slot" hidden><ul id="glist"></ul></div>
 <div class="ctl"><button id="prev" type="button">Zurück</button><button id="play" class="primary" type="button">Starten</button><button id="next" type="button">Weiter</button></div>
-<label class="fast"><input type="checkbox" id="fast">Schnelldurchlauf zum Anschauen</label>
+<div class="opts"><label class="fast"><input type="checkbox" id="fast">Schnelldurchlauf zum Anschauen</label><button id="snd" class="tog" type="button" aria-pressed="true">Ton an</button></div>
 </div></section>
 <script>
 {
@@ -570,6 +573,155 @@ if (typeof module !== 'undefined') module.exports = YP;
 
 const VB = {"katzekuh":[7.8,97.4,121.5,137.8],"kind":[8.5,107.4,123.7,140.3],"drehung":[-11,37.1,162,183.7],"endentspannung":[-11,37.1,162,183.7],"schmetterling":[9.3,99.1,121.5,137.8],"sitzvorbeuge":[3.1,85.1,121.5,137.8],"bruecke":[2.6,113.7,121.5,137.8],"baby":[-2.9,88.8,159.4,180.7]};
 const META = {"atem":{"title":"Ruhiger Atem","kind":"Atemübung","type":"geistig","min":5,"day":1,"desc":"4 Sekunden ein, 6 Sekunden aus. Ein Kreis zeigt dir den Rhythmus."},"yoga":{"title":"5 Minuten Yoga","kind":"Yoga","type":"körperlich","min":5,"day":2,"desc":"Katze-Kuh, Kind und liegende Drehung, Schritt für Schritt vorgemacht."},"pmr":{"title":"Muskeln entspannen","kind":"Progressive Muskelentspannung","type":"körperlich","min":5,"day":3,"desc":"Fünf Muskelgruppen nacheinander anspannen und wieder loslassen."},"meer":{"title":"Fantasiereise am Meer","kind":"Fantasiereise","type":"geistig","min":6,"day":4,"desc":"Ein Spaziergang am Strand, während langsam die Sonne untergeht."},"massage":{"title":"Nacken und Schultern","kind":"Selbstmassage","type":"körperlich","min":5,"day":5,"desc":"Kleine Kreise für Nacken, Schultern, Kiefer und Schläfen."},"scan":{"title":"Body-Scan","kind":"Body-Scan","type":"geistig","min":7,"day":6,"desc":"Ein warmes Licht wandert langsam von den Füßen bis zum Kopf."},"rueckblick":{"title":"Tagesrückblick","kind":"Tagesrückblick","type":"geistig","min":5,"day":0,"desc":"Drei schöne Dinge aufschreiben und Sorgen für morgen ablegen."}};
+const AU = (() => {
+  let ctx = null, send = null, out = null, on = true, el = null, white = null, brown = null;
+  const beds = new Set();
+  const NOOP = { set() { }, stop() { } };
+  try { on = localStorage.getItem('abendpause-ton') !== 'aus'; } catch (e) { }
+  function silentUrl() {
+    const n = 4000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function init() {
+    if (ctx) return ctx;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    try { ctx = new C(); } catch (e) { ctx = null; return null; }
+    out = ctx.createGain(); out.gain.value = on ? 0.9 : 0; out.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.connect(out);
+    const dry = ctx.createGain(); dry.gain.value = 0.75; dry.connect(comp);
+    const rev = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    rev.buffer = ir;
+    const wet = ctx.createGain(); wet.gain.value = 0.32; rev.connect(wet); wet.connect(comp);
+    send = ctx.createGain(); send.connect(dry); send.connect(rev);
+    const sr = ctx.sampleRate, n = sr * 2;
+    white = ctx.createBuffer(1, n, sr); brown = ctx.createBuffer(1, n, sr);
+    const wd = white.getChannelData(0), bd = brown.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) { const r = Math.random() * 2 - 1; wd[i] = r; last = (last + 0.02 * r) / 1.02; bd[i] = last * 3.5; }
+    return ctx;
+  }
+  const ok = () => !!ctx && ctx.state === 'running';
+  function env(g, t, vol, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + 0.02, d)); }
+  function tone(f0, f1, dur, vol, type, delay) {
+    if (!ok()) return;
+    const t = ctx.currentTime + 0.02 + (delay || 0);
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1600;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.5, dur * 0.35));
+    g.gain.setValueAtTime(vol, t + Math.max(dur * 0.65, Math.min(0.5, dur * 0.35) + 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(lp); lp.connect(send);
+    [[1, type || 'sine', 1], [2, 'sine', 0.18], [1.5, 'sine', 0.08]].forEach(([m, ty, a]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = ty; og.gain.value = a;
+      o.frequency.setValueAtTime(f0 * m, t);
+      o.frequency.exponentialRampToValueAtTime(f1 * m, t + dur);
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.1);
+    });
+  }
+  function bell(f, vol, dur, delay) {
+    if (!ok()) return;
+    const t = ctx.currentTime + 0.02 + (delay || 0);
+    [[1, 1, 1], [2.01, 0.32, 0.7], [3.02, 0.14, 0.5], [4.16, 0.07, 0.35]].forEach(([m, a, k]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * m;
+      env(g, t, vol * a, 0.008, dur * k);
+      o.connect(g); g.connect(send); o.start(t); o.stop(t + dur * k + 0.1);
+    });
+  }
+  function noise(buf, type, freq, q) {
+    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    s.connect(f); f.connect(g); g.connect(send);
+    s.start(0, Math.random() * 1.5);
+    return { s, g };
+  }
+  return {
+    get on() { return on; },
+    ready: () => ok(),
+    unlock() {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+      if (!init()) return;
+      try { if (ctx.state !== 'running') ctx.resume().catch(() => { }); } catch (e) { }
+      try {
+        if (!el && window.Audio) { el = new Audio(silentUrl()); el.loop = true; el.setAttribute('playsinline', ''); }
+        if (el) { const pr = el.play(); if (pr && pr.catch) pr.catch(() => { }); }
+      } catch (e) { }
+    },
+    pause() {
+      try { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => { }); } catch (e) { }
+      try { if (el) el.pause(); } catch (e) { }
+    },
+    setOn(v) {
+      on = v;
+      try { localStorage.setItem('abendpause-ton', v ? 'an' : 'aus'); } catch (e) { }
+      if (out) out.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.05);
+    },
+    gong() { bell(174.6, 0.22, 5.5); bell(349.2, 0.05, 3.5, 0.01); },
+    tick() { bell(880, 0.045, 1.2); },
+    breath(k, dur) {
+      dur = Math.max(0.3, dur);
+      if (k === 'in') tone(196, 293.7, dur, 0.16);
+      else if (k === 'out') tone(293.7, 174.6, dur, 0.14);
+      else if (k === 'hold') { bell(587.3, 0.07, 2.2); tone(293.7, 293.7, dur, 0.045); }
+      else bell(392, 0.06, 1.8);
+    },
+    tense(dur) { tone(164.8, 246.9, Math.max(0.3, dur), 0.1, 'triangle'); },
+    release() { bell(523.3, 0.08, 2.5); bell(392, 0.08, 3, 0.25); },
+    sparkle() { [1318.5, 1568, 2093].forEach((f, i) => bell(f, 0.04, 1.2, i * 0.09)); },
+    finish() { [523.3, 659.3, 784].forEach((f, i) => bell(f, 0.09, 3.5, i * 0.35)); },
+    drop() {
+      if (!ok()) return;
+      const t = ctx.currentTime + 0.02, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = white; f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.9);
+      env(g, t, 0.06, 0.15, 1.0);
+      s.connect(f); f.connect(g); g.connect(send); s.start(t); s.stop(t + 1.1);
+      tone(140, 70, 0.35, 0.12, 'sine', 1.0);
+    },
+    crackle(vol) {
+      if (!ok()) return;
+      const t = ctx.currentTime + 0.01 + Math.random() * 0.05, d = 0.004 + Math.random() * 0.012;
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = white; f.type = 'highpass'; f.frequency.value = 1800 + Math.random() * 2000;
+      g.gain.setValueAtTime(vol * (0.4 + Math.random() * 0.6), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.02);
+      s.connect(f); f.connect(g); g.connect(send); s.start(t, Math.random() * 1.5); s.stop(t + d + 0.03);
+    },
+    cricket(pan) {
+      if (!ok()) return;
+      const t0 = ctx.currentTime + 0.02, f = 4300 + Math.random() * 500;
+      let dest = send;
+      if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(send); dest = p; }
+      for (let i = 0; i < 3; i++) {
+        const t = t0 + i * 0.07, o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; env(g, t, 0.016, 0.005, 0.035);
+        o.connect(g); g.connect(dest); o.start(t); o.stop(t + 0.06);
+      }
+    },
+    bed(kind) {
+      if (!ok()) return NOOP;
+      const n = kind === 'waves' ? noise(brown, 'lowpass', 520) : kind === 'hiss' ? noise(white, 'highpass', 2200) : kind === 'wind' ? noise(white, 'bandpass', 380, 0.6) : noise(white, 'lowpass', 900);
+      const b = {
+        set(v) { try { n.g.gain.setTargetAtTime(Math.max(0.0001, v), ctx.currentTime, 0.25); } catch (e) { } },
+        stop() { try { n.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); n.s.stop(ctx.currentTime + 2); } catch (e) { } }
+      };
+      beds.add(b);
+      return b;
+    },
+    stopBeds() { beds.forEach(b => b.stop()); beds.clear(); }
+  };
+})();
+
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs, parent) => {
@@ -657,10 +809,14 @@ function breath(id, title, desc, pat, shape, steps) {
     pv: { i: 1, t: 2.4 },
     mount: svg => (shape === 'square' ? squareMount : circleMount)(svg),
     frame(c, st) {
-      let ph = null, u = 0, left = 0;
+      let ph = null, u = 0, left = 0, idx = -1;
       if (st.step.mode === 'breathe') {
         let y = st.t % cyc;
-        for (const p of pat) { if (y < p.s) { ph = p; u = y / p.s; left = p.s - y; break; } y -= p.s; }
+        for (let j = 0; j < pat.length; j++) { const p = pat[j]; if (y < p.s) { ph = p; u = y / p.s; left = p.s - y; idx = j; break; } y -= p.s; }
+      }
+      if (st.live && AU.ready()) {
+        const key = st.i + ':' + (ph ? Math.floor(st.t / cyc) + ':' + idx : 'r');
+        if (c.sk !== key) { c.sk = key; if (ph) AU.breath(ph.k, left / st.speed); }
       }
       return c.draw(st, ph, u, left);
     }
@@ -711,6 +867,10 @@ function yogaSess(id, title, desc, list) {
         c.E = YE.mount(c.svg, c.P);
       }
       const r = YE.draw(c.E, c.P, st.t);
+      if (st.live && AU.ready()) {
+        const key = st.i + ':' + r.cap + ':' + r.side;
+        if (c.sk !== key) { c.sk = key; if (/einatmen/i.test(r.cap)) AU.breath('in', 2.4 / st.speed); else if (/ausatmen/i.test(r.cap)) AU.breath('out', 2.4 / st.speed); else AU.tick(); }
+      }
       return r.cap + (c.P.two ? ' · Seite ' + (r.side + 1) : '');
     }
   });
@@ -798,6 +958,10 @@ function pmrSess(id, title, desc, groups, introD) {
         let a, hl, sub;
         if (y < 5) { a = ease(y / 0.7); hl = 0.88 + 0.12 * Math.sin(st.t * 7.5); sub = 'Anspannen … ' + Math.ceil(5 - y); }
         else { const r = y - 5; a = 1 - ease(r / 2.5); hl = lerp(1, 0.16, ease(r / 8)); sub = r < 10 ? 'Loslassen. Spür den Unterschied.' : 'Ruhig weiteratmen.'; }
+        if (st.live && AU.ready()) {
+          const key = st.i + ':' + Math.floor(st.t / 25) + ':' + (y < 5 ? 't' : 'r');
+          if (c.sk !== key) { c.sk = key; if (y < 5) AU.tense((5 - y) / st.speed); else AU.release(); }
+        }
         const al = {}; g.r.forEach(k => { al[k] = hl; });
         bodyDraw(c, blend(BASE, g.p, a), al);
         return sub;
@@ -957,6 +1121,11 @@ const meer = S('meer', 'Am Meer', 'Ein Spaziergang am Strand, während langsam d
       b.setAttribute('x', f1(180 - w / 2)); b.setAttribute('width', f1(w)); b.setAttribute('opacity', f1(ro * (0.55 - j * 0.08)));
     });
     c.boat.setAttribute('transform', 'translate(' + f1(36 + p * 96) + ' 239)');
+    if (st.live && AU.ready()) {
+      if (!c.au) c.au = { w: AU.bed('waves'), h: AU.bed('hiss') };
+      const wv = 0.5 + 0.5 * Math.sin(T * TAU / 7);
+      c.au.w.set(0.05 + 0.1 * wv); c.au.h.set(0.004 + 0.02 * wv * wv * wv);
+    }
     return null;
   }
 });
@@ -1029,6 +1198,12 @@ const schnee = S('schnee', 'Hütte im Schnee', 'Ein stiller Winterwald und eine 
       s.setAttribute('r', f1(5 + u * 9));
       s.setAttribute('opacity', f1(0.45 * (1 - u)));
     });
+    if (st.live && AU.ready()) {
+      if (!c.au) c.au = { w: AU.bed('wind') };
+      c.au.w.set(0.02 + 0.015 * (0.5 + 0.5 * Math.sin(T * 0.37) * Math.sin(T * 0.23)));
+      const dt = c.lt === undefined ? 0 : Math.max(0, Math.min(0.5, T - c.lt)); c.lt = T;
+      if (st.i >= 4 && Math.random() < dt * 7) AU.crackle(0.05);
+    }
     return null;
   }
 });
@@ -1095,6 +1270,13 @@ const wiese = S('wiese', 'Sternenwiese', 'Auf einer Sommerwiese liegen und in de
     }
     c.shoot.setAttribute('opacity', f1(so));
     c.shoot.setAttribute('transform', 'translate(' + f1(sx) + ' ' + f1(sy) + ') rotate(152)');
+    if (st.live && AU.ready()) {
+      if (!c.au) c.au = { b: AU.bed('breeze'), n: [T + 0.5, T + 1.1], ss: '' };
+      c.au.b.set(0.012 + 0.008 * Math.sin(T * 0.5));
+      c.au.n.forEach((nt, j) => { if (T >= nt) { AU.cricket(j ? 0.6 : -0.6); c.au.n[j] = T + 0.8 + Math.random() * 1.4; } });
+      const sk = st.i >= 5 && st.i <= 6 ? st.i + ':' + Math.floor(st.t / 9) : '';
+      if (sk && c.au.ss !== sk) { c.au.ss = sk; AU.sparkle(); }
+    }
     return null;
   }
 });
@@ -1246,6 +1428,8 @@ function rbSess(id, title, desc, cfg) {
       const v = st.demo ? ['x', 'x', ''] : ['g1', 'g2', 'g3'].map(k => $(k).value.trim());
       c.stars.forEach((s, j) => {
         const on = !!v[j];
+        if (st.live && on && s.was === false && AU.ready()) AU.sparkle();
+        s.was = on;
         s.s.setAttribute('class', on ? 'star on' : 'star');
         s.g.setAttribute('opacity', on ? f1(0.3 + 0.14 * Math.sin(st.el * 1.3 + j * 2)) : 0);
       });
@@ -1301,14 +1485,15 @@ function preview(svg, s) {
   s.frame(c, st);
 }
 
-const P = { s: null, c: null, i: 0, t: 0, run: false, done: false, lock: null };
+const P = { s: null, c: null, i: 0, t: 0, run: false, done: false, lock: null, snd: -1 };
 const ui = { home: $('home'), player: $('player'), svg: $('pvis'), title: $('ptitle'), kind: $('pkind'), meta: $('pmeta'), text: $('ptext'), sub: $('psub'), prog: $('pprog'), play: $('play'), prev: $('prev'), next: $('next'), fast: $('fast') };
 const SLOTS = ['slot-gut', 'slot-weg', 'slot-list'];
 const stepOf = () => P.s.steps[P.i];
 const elapsed = () => P.s.steps.slice(0, P.i).reduce((a, x) => a + x.d, 0) + Math.min(P.t, stepOf().d);
 
 function openSession(s, i, t, keep) {
-  P.s = s; P.i = Math.min(i || 0, s.steps.length - 1); P.t = t || 0; P.run = false; P.done = false;
+  AU.stopBeds();
+  P.s = s; P.i = Math.min(i || 0, s.steps.length - 1); P.t = t || 0; P.run = false; P.done = false; P.snd = -1;
   while (ui.svg.firstChild) ui.svg.removeChild(ui.svg.firstChild);
   ui.svg.setAttribute('viewBox', '0 0 360 400');
   P.c = s.mount(ui.svg);
@@ -1325,6 +1510,7 @@ function openSession(s, i, t, keep) {
 }
 function closeSession() {
   P.run = false; P.s = null; release();
+  AU.stopBeds(); AU.pause();
   ui.player.hidden = true; ui.home.hidden = false; $('top').hidden = false;
   window.scrollTo(0, 0);
 }
@@ -1342,7 +1528,10 @@ function showStep() {
 }
 function paint() {
   const s = P.s, st = stepOf();
-  const sub = s.frame(P.c, info(s, P.i, Math.min(P.t, st.d), elapsed()));
+  if (P.run && !P.done && P.snd !== P.i && AU.ready()) { P.snd = P.i; AU.gong(); }
+  const inf = info(s, P.i, Math.min(P.t, st.d), elapsed());
+  inf.live = P.run && !P.done; inf.speed = ui.fast.checked ? 6 : 1;
+  const sub = s.frame(P.c, inf);
   const txt = P.done ? '' : (st.wait && P.t >= st.d ? 'Tippe auf Weiter, wenn du so weit bist.' : (sub || ''));
   if (ui.sub.textContent !== txt) ui.sub.textContent = txt;
   const el = elapsed();
@@ -1353,16 +1542,20 @@ function paint() {
 function sync() { ui.play.textContent = P.done ? 'Nochmal' : P.run ? 'Pause' : (P.t > 0 || P.i > 0 ? 'Fortsetzen' : 'Starten'); }
 function keepAwake() { try { if (navigator.wakeLock && !P.lock) navigator.wakeLock.request('screen').then(l => { P.lock = l; }).catch(() => {}); } catch (e) { } }
 function release() { try { if (P.lock) P.lock.release(); } catch (e) { } P.lock = null; }
-function finish() { P.done = true; P.run = false; P.t = stepOf().d; release(); showStep(); }
+function finish() { const was = P.run; P.done = true; P.run = false; P.t = stepOf().d; release(); AU.stopBeds(); if (was) AU.finish(); showStep(); }
 function next() { if (!P.s || P.done) return; if (P.i < P.s.steps.length - 1) { P.i++; P.t = 0; showStep(); } else finish(); paint(); sync(); }
 function prev() { if (!P.s) return; if (P.done) P.done = false; else if (P.t > 3 || P.i === 0) P.t = 0; else { P.i--; P.t = 0; } showStep(); paint(); sync(); }
 ui.play.addEventListener('click', () => {
   if (!P.s) return;
-  if (P.done) { openSession(P.s, 0, 0, true); P.run = true; keepAwake(); sync(); return; }
+  if (P.done) { AU.unlock(); openSession(P.s, 0, 0, true); P.run = true; keepAwake(); sync(); return; }
   P.run = !P.run;
-  if (P.run) keepAwake(); else release();
+  if (P.run) { AU.unlock(); keepAwake(); } else { AU.pause(); release(); }
   sync();
 });
+const sndBtn = $('snd');
+const sndSync = () => { sndBtn.textContent = AU.on ? 'Ton an' : 'Ton aus'; sndBtn.setAttribute('aria-pressed', String(AU.on)); };
+sndBtn.addEventListener('click', () => { AU.setOn(!AU.on); if (AU.on && P.run) AU.unlock(); sndSync(); });
+sndSync();
 ui.next.addEventListener('click', next);
 ui.prev.addEventListener('click', prev);
 $('back').addEventListener('click', closeSession);
@@ -1370,6 +1563,7 @@ $('park').addEventListener('click', () => {
   const w = $('w1');
   if (!w.value.trim()) { $('parkmsg').textContent = 'Schreib zuerst etwas auf.'; return; }
   w.value = '';
+  AU.unlock(); AU.drop();
   $('parkmsg').textContent = P.s && P.s.rb ? P.s.rb.msg : 'Abgelegt.';
   if (P.s && P.s.rb && P.c) {
     const n = P.c.note;
@@ -1394,7 +1588,7 @@ $('ttitle').textContent = todaySess.kind + ': ' + todaySess.title;
 $('tdesc').textContent = todaySess.desc;
 $('tmeta').textContent = todaySess.min + ' Minuten · ' + todaySess.type;
 preview($('tvis'), todaySess);
-$('tstart').addEventListener('click', () => { openSession(todaySess); P.run = true; keepAwake(); sync(); });
+$('tstart').addEventListener('click', () => { AU.unlock(); openSession(todaySess); P.run = true; keepAwake(); sync(); });
 
 let shown = 0;
 const list = $('week');

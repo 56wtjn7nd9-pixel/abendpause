@@ -645,6 +645,18 @@ const AU = (() => {
     s.start(0, Math.random() * 1.5);
     return { s, g };
   }
+  function pad() {
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    g.gain.value = 0.0001; lp.type = 'lowpass'; lp.frequency.value = 900;
+    lp.connect(g); g.connect(send);
+    const os = [[146.83, 0.5], [147.4, 0.4], [220, 0.32], [220.7, 0.25], [293.66, 0.14]].map(([f, a]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; og.gain.value = a;
+      o.connect(og); og.connect(lp); o.start();
+      return o;
+    });
+    return { s: { stop(t) { os.forEach(o => o.stop(t)); } }, g };
+  }
   return {
     get on() { return on; },
     ready: () => ok(),
@@ -688,6 +700,15 @@ const AU = (() => {
       s.connect(f); f.connect(g); g.connect(send); s.start(t); s.stop(t + 1.1);
       tone(140, 70, 0.35, 0.12, 'sine', 1.0);
     },
+    brush(dur) {
+      if (!ok()) return;
+      dur = Math.max(0.25, dur);
+      const t = ctx.currentTime + 0.02, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = white; f.type = 'bandpass'; f.Q.value = 0.8;
+      f.frequency.setValueAtTime(1500, t); f.frequency.exponentialRampToValueAtTime(650, t + dur);
+      env(g, t, 0.035, Math.min(0.45, dur * 0.4), dur);
+      s.connect(f); f.connect(g); g.connect(send); s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.1);
+    },
     crackle(vol) {
       if (!ok()) return;
       const t = ctx.currentTime + 0.01 + Math.random() * 0.05, d = 0.004 + Math.random() * 0.012;
@@ -710,7 +731,7 @@ const AU = (() => {
     },
     bed(kind) {
       if (!ok()) return NOOP;
-      const n = kind === 'waves' ? noise(brown, 'lowpass', 520) : kind === 'hiss' ? noise(white, 'highpass', 2200) : kind === 'wind' ? noise(white, 'bandpass', 380, 0.6) : noise(white, 'lowpass', 900);
+      const n = kind === 'pad' ? pad() : kind === 'waves' ? noise(brown, 'lowpass', 520) : kind === 'hiss' ? noise(white, 'highpass', 2200) : kind === 'wind' ? noise(white, 'bandpass', 380, 0.6) : noise(white, 'lowpass', 900);
       const b = {
         set(v) { try { n.g.gain.setTargetAtTime(Math.max(0.0001, v), ctx.currentTime, 0.25); } catch (e) { } },
         stop() { try { n.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); n.s.stop(ctx.currentTime + 2); } catch (e) { } }
@@ -1021,6 +1042,14 @@ function scanSess(id, title, desc, steps, pv) {
         c.band.setAttribute('opacity', 0);
         bodyDraw(c, BASE, 0);
       }
+      if (st.live && AU.ready()) {
+        if (!c.au) c.au = { p: AU.bed('pad') };
+        c.au.p.set(0.045);
+        if (s.breathe) {
+          const ph = (st.t + 2.5) % 10, key = st.i + ':' + Math.floor((st.t + 2.5) / 5), left = 5 - ph % 5;
+          if (c.bk !== key) { c.bk = key; if (left > 4) AU.breath(ph < 5 ? 'in' : 'out', left / st.speed); }
+        }
+      }
       return null;
     }
   });
@@ -1300,6 +1329,16 @@ function spotsDraw(spots, s, T) {
     p.g.setAttribute('opacity', f1(fade * 0.32)); p.r.setAttribute('opacity', f1(fade * ring)); p.d.setAttribute('opacity', f1(fade * dot));
   });
 }
+function massSnd(c, st, lvl) {
+  if (!st.live || !AU.ready()) return;
+  if (!c.au) c.au = { p: AU.bed('pad') };
+  c.au.p.set(lvl || 0.04);
+  const s = st.step;
+  if (s.m === 'stroke' && s.s) {
+    const key = st.i + ':' + Math.floor(st.t / 2.2);
+    if (c.bk !== key) { c.bk = key; AU.brush(1.6 / st.speed); }
+  }
+}
 const massage1 = S('massage1', 'Nacken und Schultern', 'Kleine Kreise für Nacken, Schultern, Kiefer und Schläfen.', [
   { t: 'Setz dich aufrecht hin und lass die Schultern sinken.', d: 15, k: 'intro' },
   { t: 'Nacken: Leg die Fingerspitzen links und rechts neben die Wirbelsäule und massiere in kleinen Kreisen.', d: 60, s: [[166, 226], [194, 226]] },
@@ -1323,7 +1362,7 @@ const massage1 = S('massage1', 'Nacken und Schultern', 'Kleine Kreise für Nacke
   frame(c, st) {
     const s = st.step, T = st.t;
     c.sh.setAttribute('y', f1(248 - (s.k === 'intro' ? 12 * (1 - ease((T - 2) / 4)) : 0)));
-    spotsDraw(c.spots, s, T);
+    spotsDraw(c.spots, s, T); massSnd(c, st);
     c.warm.setAttribute('opacity', s.k === 'outro' ? f1(ease(T / 3) * (0.22 + 0.12 * Math.sin(T * TAU / 6))) : 0);
     return null;
   }
@@ -1354,7 +1393,7 @@ const gesicht = S('gesicht', 'Gesicht und Kopf', 'Stirn, Augenbrauen, Schläfen,
   },
   frame(c, st) {
     const s = st.step;
-    spotsDraw(c.spots, s, st.t);
+    spotsDraw(c.spots, s, st.t); massSnd(c, st);
     c.warm.setAttribute('opacity', s.k === 'outro' ? f1(ease(st.t / 3) * (0.16 + 0.1 * Math.sin(st.t * TAU / 6))) : 0);
     return null;
   }
@@ -1392,6 +1431,7 @@ const fuss = S('fuss', 'Füße mit dem Tennisball', 'Einen Ball unter den Fußso
     else if (s.b === 'none') { op = 0; }
     c.ball.setAttribute('transform', 'translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + f1(rot % 360) + ') scale(' + f1(sc) + ' ' + f1(2 - sc) + ')');
     c.ball.setAttribute('opacity', f1(op * (s.b === 'show' ? ease(T / 2) : 1)));
+    massSnd(c, st, s.b === 'roll' ? 0.03 + 0.025 * (0.5 - 0.5 * Math.cos(T * TAU / 8)) : 0.04);
     c.warm.setAttribute('opacity', s.b === 'none' ? f1(ease(T / 3) * (0.2 + 0.1 * Math.sin(T * TAU / 6))) : 0);
     return null;
   }
@@ -1426,6 +1466,7 @@ function rbSess(id, title, desc, cfg) {
     },
     frame(c, st) {
       const v = st.demo ? ['x', 'x', ''] : ['g1', 'g2', 'g3'].map(k => $(k).value.trim());
+      if (st.live && AU.ready()) { if (!c.au) c.au = { p: AU.bed('pad') }; c.au.p.set(0.03); }
       c.stars.forEach((s, j) => {
         const on = !!v[j];
         if (st.live && on && s.was === false && AU.ready()) AU.sparkle();

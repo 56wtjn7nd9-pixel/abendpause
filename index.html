@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Abendpause</title>
-<meta name="claude:search" content="Eine Abend-App mit kurzen Entspannungseinheiten von 4 bis 7 Minuten: Atemübungen, Yoga, Muskelentspannung, Fantasiereisen, Selbstmassage, Body-Scan und Tagesrückblick. Jede Einheit läuft Schritt für Schritt mit großen bewegten Bildern, Klängen, Zeitanzeige und Anleitungstext; jeder Wochentag hat ein Thema, und die Varianten wechseln wöchentlich. Ruhiges, dunkles Nachtdesign, ähnlich einer Meditations- oder Achtsamkeits-App.">
+<meta name="claude:search" content="Eine Abend-App mit kurzen Entspannungseinheiten von 4 bis 7 Minuten: Atemübungen, Yoga, Muskelentspannung, Fantasiereisen, Selbstmassage, Body-Scan und Tagesrückblick. Jede Einheit läuft Schritt für Schritt mit großen bewegten Bildern, Vorlesestimme, Klängen, Zeitanzeige und Anleitungstext; jeder Wochentag hat ein Thema, und die Varianten wechseln wöchentlich. Ruhiges, dunkles Nachtdesign, ähnlich einer Meditations- oder Achtsamkeits-App.">
 <style>
 :root{color-scheme:dark;--bg:#0b2330;--card:#12323f;--card2:#1a4150;--ink:#edf6f4;--mute:#a8c4c6;--fig:#d8edf2;--mat:#1d4757;--line:#35616f;--acc:#ff9d7e;--on:#0b2330}
 *{box-sizing:border-box;min-width:0}
@@ -69,7 +69,7 @@ polyline.ov,polyline.og{fill:none;stroke:var(--acc);stroke-linecap:round;stroke-
 </style>
 <header class="band top" id="top"><div class="wrap">
 <h1>Abendpause</h1>
-<p>Jeden Abend 5 bis 7 Minuten zum Runterkommen. Für jeden Wochentag gibt es eine Einheit, und jede Woche kommt eine andere Variante dran.</p>
+<p>Jeden Abend 5 bis 7 Minuten zum Runterkommen. Für jeden Wochentag gibt es eine Einheit, und jede Woche kommt eine andere Variante dran. Eine Stimme liest alles vor, du kannst also die Augen schließen.</p>
 </div></header>
 <main id="home">
 <section class="band"><div class="wrap today">
@@ -121,6 +121,7 @@ textarea{resize:vertical}
 .fast{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px;min-height:44px}
 .tog{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:800;font-size:15px}
 .tog[aria-pressed=false]{color:var(--mute)}
+.togs{display:flex;flex-wrap:wrap;gap:8px}
 .fast input{width:22px;height:22px;accent-color:var(--acc)}
 </style>
 <section id="player" class="band" hidden><div class="pl">
@@ -144,7 +145,7 @@ textarea{resize:vertical}
 </div>
 <div id="slot-list" class="slot" hidden><ul id="glist"></ul></div>
 <div class="ctl"><button id="prev" type="button">Zurück</button><button id="play" class="primary" type="button">Starten</button><button id="next" type="button">Weiter</button></div>
-<div class="opts"><label class="fast"><input type="checkbox" id="fast">Schnelldurchlauf zum Anschauen</label><button id="snd" class="tog" type="button" aria-pressed="true">Ton an</button></div>
+<div class="opts"><label class="fast"><input type="checkbox" id="fast">Schnelldurchlauf zum Anschauen</label><span class="togs"><button id="voc" class="tog" type="button" aria-pressed="true">Stimme an</button><button id="snd" class="tog" type="button" aria-pressed="true">Töne an</button></span></div>
 </div></section>
 <script>
 {
@@ -574,7 +575,8 @@ if (typeof module !== 'undefined') module.exports = YP;
 const VB = {"katzekuh":[7.8,97.4,121.5,137.8],"kind":[8.5,107.4,123.7,140.3],"drehung":[-11,37.1,162,183.7],"endentspannung":[-11,37.1,162,183.7],"schmetterling":[9.3,99.1,121.5,137.8],"sitzvorbeuge":[3.1,85.1,121.5,137.8],"bruecke":[2.6,113.7,121.5,137.8],"baby":[-2.9,88.8,159.4,180.7]};
 const META = {"atem":{"title":"Ruhiger Atem","kind":"Atemübung","type":"geistig","min":5,"day":1,"desc":"4 Sekunden ein, 6 Sekunden aus. Ein Kreis zeigt dir den Rhythmus."},"yoga":{"title":"5 Minuten Yoga","kind":"Yoga","type":"körperlich","min":5,"day":2,"desc":"Katze-Kuh, Kind und liegende Drehung, Schritt für Schritt vorgemacht."},"pmr":{"title":"Muskeln entspannen","kind":"Progressive Muskelentspannung","type":"körperlich","min":5,"day":3,"desc":"Fünf Muskelgruppen nacheinander anspannen und wieder loslassen."},"meer":{"title":"Fantasiereise am Meer","kind":"Fantasiereise","type":"geistig","min":6,"day":4,"desc":"Ein Spaziergang am Strand, während langsam die Sonne untergeht."},"massage":{"title":"Nacken und Schultern","kind":"Selbstmassage","type":"körperlich","min":5,"day":5,"desc":"Kleine Kreise für Nacken, Schultern, Kiefer und Schläfen."},"scan":{"title":"Body-Scan","kind":"Body-Scan","type":"geistig","min":7,"day":6,"desc":"Ein warmes Licht wandert langsam von den Füßen bis zum Kopf."},"rueckblick":{"title":"Tagesrückblick","kind":"Tagesrückblick","type":"geistig","min":5,"day":0,"desc":"Drei schöne Dinge aufschreiben und Sorgen für morgen ablegen."}};
 const AU = (() => {
-  let ctx = null, send = null, out = null, on = true, el = null, white = null, brown = null;
+  let ctx = null, send = null, out = null, on = true, el = null, white = null, brown = null, ducked = false;
+  const lvl = () => on ? (ducked ? 0.38 : 0.9) : 0;
   const beds = new Set();
   const NOOP = { set() { }, stop() { } };
   try { on = localStorage.getItem('abendpause-ton') !== 'aus'; } catch (e) { }
@@ -592,7 +594,7 @@ const AU = (() => {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
     try { ctx = new C(); } catch (e) { ctx = null; return null; }
-    out = ctx.createGain(); out.gain.value = on ? 0.9 : 0; out.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = lvl(); out.connect(ctx.destination);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.connect(out);
     const dry = ctx.createGain(); dry.gain.value = 0.75; dry.connect(comp);
     const rev = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -676,7 +678,12 @@ const AU = (() => {
     setOn(v) {
       on = v;
       try { localStorage.setItem('abendpause-ton', v ? 'an' : 'aus'); } catch (e) { }
-      if (out) out.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.05);
+      if (out) out.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.05);
+    },
+    duck(v) {
+      if (ducked === v) return;
+      ducked = v;
+      try { if (out) out.gain.setTargetAtTime(lvl(), ctx.currentTime, v ? 0.15 : 0.6); } catch (e) { }
     },
     gong() { bell(174.6, 0.22, 5.5); bell(349.2, 0.05, 3.5, 0.01); },
     tick() { bell(880, 0.045, 1.2); },
@@ -740,6 +747,113 @@ const AU = (() => {
       return b;
     },
     stopBeds() { beds.forEach(b => b.stop()); beds.clear(); }
+  };
+})();
+
+const SP = (() => {
+  const ss = window.speechSynthesis, U = window.SpeechSynthesisUtterance;
+  const ok = !!(ss && U);
+  let on = true, voice = null, known = false, q = [], timer = 0, cur = null, gen = 0, pend = false, unlocked = false, hook = null;
+  try { on = localStorage.getItem('abendpause-stimme') !== 'aus'; } catch (e) { }
+  // Novelty and robot voices that some systems list for German.
+  const BAD = /eloquence|eddy|\bflo\b|grandma|grandpa|\breed\b|rocko|sandy|shelley|novelty|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|zarvox|albert|wobble/i;
+  function score(v) {
+    const n = (v.name || '') + ' ' + (v.voiceURI || '');
+    let s = 0;
+    if (/premium/i.test(n)) s += 12;
+    if (/enhanced|erweitert|natural|neural/i.test(n)) s += 9;
+    if (/google/i.test(n)) s += 5;
+    if (/anna|petra|helena|katja|marlene|vicki|yannick|markus|martin|conrad|amala|seraphina|katharina/i.test(n)) s += 2;
+    if (/^de[-_]de/i.test(v.lang || '')) s += 1;
+    if (v.default) s += 1;
+    if (BAD.test(n)) s -= 30;
+    return s;
+  }
+  function pick() {
+    let vs = [];
+    try { vs = ss.getVoices() || []; } catch (e) { }
+    if (!vs.length) return;
+    known = true;
+    const de = vs.filter(v => /^de([-_]|$)/i.test(v.lang || ''));
+    voice = de.sort((a, b) => score(b) - score(a))[0] || null;
+    if (hook) hook();
+  }
+  if (ok) {
+    pick();
+    try { ss.addEventListener('voiceschanged', pick); } catch (e) { try { ss.onvoiceschanged = pick; } catch (e2) { } }
+  }
+  // One utterance per sentence: short pauses in between, and no cut-off of long texts.
+  function parts(t) {
+    const s = String(t || '').replace(/[„“”"«»]/g, '').replace(/\s+/g, ' ').trim();
+    return (s.match(/[^.!?…]+[.!?…]*/g) || []).map(x => x.trim()).filter(x => /[A-Za-zÄÖÜäöüß0-9]/.test(x));
+  }
+  function idle() { cur = null; AU.duck(false); }
+  function step(g) {
+    if (g !== gen) return;
+    pend = false;
+    const s = q.shift();
+    if (s === undefined) { idle(); return; }
+    let u;
+    try { u = new U(s); } catch (e) { idle(); return; }
+    u.lang = voice ? voice.lang : 'de-DE';
+    if (voice) u.voice = voice;
+    u.rate = 0.9; u.pitch = 1; u.volume = 1;
+    let fin = false;
+    const end = () => {
+      if (fin) return;
+      fin = true;
+      if (g !== gen) return;
+      cur = null; pend = true;
+      timer = setTimeout(() => step(g), 450);
+    };
+    u.onend = end; u.onerror = end;
+    cur = u; AU.duck(true);
+    try { if (ss.paused) ss.resume(); ss.speak(u); } catch (e) { end(); return; }
+    // Some browsers never fire 'end': continue once the synthesizer has gone quiet.
+    const chk = () => {
+      if (fin || g !== gen) return;
+      let busy = false;
+      try { busy = ss.speaking || ss.pending; } catch (e) { }
+      if (!busy) end(); else setTimeout(chk, 1000);
+    };
+    setTimeout(chk, 2000 + s.length * 120);
+  }
+  const avail = () => ok && (!known || !!voice);
+  return {
+    get on() { return on; },
+    get busy() { return !!cur || pend || q.length > 0; },
+    avail,
+    set onchange(f) { hook = f; },
+    setOn(v) {
+      on = v;
+      try { localStorage.setItem('abendpause-stimme', v ? 'an' : 'aus'); } catch (e) { }
+      if (!v) this.stop();
+    },
+    // Must run inside a tap: iPhone and iPad only allow speech that a tap started.
+    unlock() {
+      if (!ok || unlocked) return;
+      unlocked = true;
+      try { const u = new U(' '); u.volume = 0; u.lang = 'de-DE'; ss.speak(u); } catch (e) { }
+    },
+    stop() {
+      gen++; clearTimeout(timer); q = []; pend = false;
+      if (cur) { cur = null; try { ss.cancel(); } catch (e) { } }
+      AU.duck(false);
+    },
+    say(text, delay) {
+      if (!avail() || !on) return;
+      this.stop();
+      q = parts(text);
+      if (!q.length) return;
+      const g = gen;
+      pend = true;
+      timer = setTimeout(() => step(g), Math.max(0, delay || 0) * 1000);
+    },
+    add(text) {
+      if (!avail() || !on) return;
+      if (!cur && !pend && !q.length) { this.say(text, 0); return; }
+      q.push(...parts(text));
+    }
   };
 })();
 
@@ -843,36 +957,36 @@ function breath(id, title, desc, pat, shape, steps) {
     }
   });
 }
-const rest = (t, d, word) => ({ t, d, mode: 'rest', word });
+const rest = (t, d, word, x) => Object.assign({ t, d, mode: 'rest', word }, x);
 const atem1 = breath('atem1', 'Ruhiger Atem', '4 Sekunden ein, 6 Sekunden aus. Ein Kreis zeigt dir den Rhythmus.', [{ k: 'in', s: 4 }, { k: 'out', s: 6 }], 'circle', [
-  rest('Setz oder leg dich bequem hin. Wenn du magst, schließ die Augen.', 15),
-  { t: 'Atme 4 Sekunden durch die Nase ein und 6 Sekunden langsam aus.', d: 270, mode: 'breathe' },
+  rest('Setz oder leg dich bequem hin. Wenn du magst, schließ die Augen.', 22, undefined, { v: 'Setz oder leg dich bequem hin und schließ die Augen, wenn du magst. Gleich atmest du vier Sekunden ein und sechs Sekunden aus. Steigt der Ton, atmest du ein. Sinkt er, atmest du aus.' }),
+  { t: 'Atme 4 Sekunden durch die Nase ein und 6 Sekunden langsam aus.', d: 270, mode: 'breathe', v: 'Einatmen.' },
   rest('Lass den Atem wieder von allein fließen und spür nach.', 15)
 ]);
 const atem2 = breath('atem2', '4-7-8-Atmung', '4 Sekunden ein, 7 halten, 8 aus. Drei kurze Runden mit Pausen.', [{ k: 'in', s: 4 }, { k: 'hold', s: 7 }, { k: 'out', s: 8 }], 'circle', [
-  rest('Setz dich bequem hin. Wenn dir schwindelig wird, atme einfach normal weiter.', 15),
-  { t: 'Runde 1: 4 Sekunden ein, 7 Sekunden halten, 8 Sekunden langsam aus.', d: 76, mode: 'breathe' },
-  rest('Pause: Atme ganz normal weiter.', 30, 'Pause'),
-  { t: 'Runde 2: 4 ein, 7 halten, 8 aus.', d: 76, mode: 'breathe' },
-  rest('Pause: Atme ganz normal weiter.', 30, 'Pause'),
-  { t: 'Runde 3: 4 ein, 7 halten, 8 aus.', d: 76, mode: 'breathe' },
+  rest('Setz dich bequem hin. Wenn dir schwindelig wird, atme einfach normal weiter.', 24, undefined, { v: 'Setz dich bequem hin. Wenn dir schwindelig wird, atme einfach normal weiter. Gleich atmest du vier Sekunden ein, hältst sieben Sekunden die Luft an und atmest acht Sekunden langsam aus. Die kleine Glocke zeigt dir das Halten.' }),
+  { t: 'Runde 1: 4 Sekunden ein, 7 Sekunden halten, 8 Sekunden langsam aus.', d: 76, mode: 'breathe', v: 'Einatmen.' },
+  rest('Pause: Atme ganz normal weiter.', 30, 'Pause', { cues: [[23, 'Gleich kommt Runde zwei.']] }),
+  { t: 'Runde 2: 4 ein, 7 halten, 8 aus.', d: 76, mode: 'breathe', v: 'Einatmen.' },
+  rest('Pause: Atme ganz normal weiter.', 30, 'Pause', { cues: [[23, 'Gleich kommt die letzte Runde.']] }),
+  { t: 'Runde 3: 4 ein, 7 halten, 8 aus.', d: 76, mode: 'breathe', v: 'Einatmen.' },
   rest('Lass den Atem frei fließen und spür nach.', 20)
 ]);
 const atem3 = breath('atem3', 'Box-Atmung', 'Ein, halten, aus, halten, je 4 Sekunden. Ein Punkt wandert um ein Quadrat.', [{ k: 'in', s: 4 }, { k: 'hold', s: 4 }, { k: 'out', s: 4 }, { k: 'hold2', s: 4 }], 'square', [
-  rest('Setz dich aufrecht und bequem hin.', 15),
-  { t: 'Folge dem Punkt: 4 Sekunden ein, 4 halten, 4 aus, 4 halten.', d: 256, mode: 'breathe' },
+  rest('Setz dich aufrecht und bequem hin.', 22, undefined, { v: 'Setz dich aufrecht und bequem hin. Gleich atmest du vier Sekunden ein, hältst vier Sekunden die Luft an, atmest vier Sekunden aus und hältst wieder vier Sekunden. Folge einfach den Tönen.' }),
+  { t: 'Folge dem Punkt: 4 Sekunden ein, 4 halten, 4 aus, 4 halten.', d: 256, mode: 'breathe', v: 'Einatmen.' },
   rest('Lass den Atem wieder frei fließen und spür nach.', 20)
 ]);
 
 /* ================= Yoga ================= */
 const clonePose = id => JSON.parse(JSON.stringify(YP.find(p => p.id === id)));
 const loopPose = (id, n) => { const P = clonePose(id); YE.prepare(P); P.vb = VB[id]; P.dur = P.T * n; return P; };
-const holdPose = (id, dur, hold) => { const P = clonePose(id); YE.prepare(P); P.keys[hold].h += (P.two ? dur / 2 : dur) - P.T; YE.prepare(P); P.vb = VB[id]; P.dur = dur; return P; };
+const holdPose = (id, dur, hold) => { const P = clonePose(id); YE.prepare(P); P.keys[hold].h += (P.two ? dur / 2 : dur) - P.T; YE.prepare(P); P.vb = VB[id]; P.dur = dur; P.held = true; return P; };
 const restPose = n => {
   const P = clonePose('endentspannung'); YE.prepare(P);
   const k = P.keys, inK = { ...k[2], cap: 'Ruhig einatmen' }, outK = { ...k[3], cap: 'Ganz loslassen, ausatmen' };
   P.keys = [k[0], k[1]].concat(...Array.from({ length: n }, () => [JSON.parse(JSON.stringify(inK)), JSON.parse(JSON.stringify(outK))]), [k[6]]);
-  YE.prepare(P); P.vb = VB.endentspannung; P.dur = P.T; return P;
+  YE.prepare(P); P.vb = VB.endentspannung; P.dur = P.T; P.held = true; return P;
 };
 function yogaSess(id, title, desc, list) {
   const poses = list.map(x => x.P);
@@ -888,6 +1002,13 @@ function yogaSess(id, title, desc, list) {
         c.E = YE.mount(c.svg, c.P);
       }
       const r = YE.draw(c.E, c.P, st.t);
+      if (st.live && st.speed === 1) {
+        if (c.vi !== st.i) { c.vi = st.i; c.vc = r.cap; c.vs = r.side; }
+        else {
+          if (r.side !== c.vs) { c.vs = r.side; SP.add('Und jetzt zur anderen Seite.'); }
+          if (r.cap !== c.vc) { if (c.P.held && /halten|ruhig atmen|ausatmen/i.test(c.vc) && !/atmen/i.test(r.cap)) SP.add(r.cap + '.'); c.vc = r.cap; }
+        }
+      }
       if (st.live && AU.ready()) {
         const key = st.i + ':' + r.cap + ':' + r.side;
         if (c.sk !== key) { c.sk = key; if (/einatmen/i.test(r.cap)) AU.breath('in', 2.4 / st.speed); else if (/ausatmen/i.test(r.cap)) AU.breath('out', 2.4 / st.speed); else AU.tick(); }
@@ -967,20 +1088,32 @@ function bodyDraw(c, p, alpha) {
 /* ================= Progressive Muskelentspannung ================= */
 const PMR_IN = 'Leg dich bequem auf den Rücken. Du spannst gleich einzelne Muskeln an, nur so fest, dass es nicht wehtut.';
 const PMR_OUT = 'Spür jetzt den ganzen Körper: ruhig, schwer und warm.';
+const PMR_LEAD = 8;
 function pmrSess(id, title, desc, groups, introD) {
-  const steps = [{ t: PMR_IN, d: introD || 20, k: 'intro' }].concat(groups.map(g => ({ t: g.t, d: 25 * (g.n || 2), k: 'group', g })), [{ t: PMR_OUT, d: 30, k: 'outro' }]);
+  const steps = [{ t: PMR_IN, d: introD || 20, k: 'intro' }].concat(groups.map(g => {
+    const n = g.n || 2, cues = [];
+    for (let k = 0; k < n; k++) cues.push([PMR_LEAD + 25 * k, k ? 'Noch einmal anspannen.' : 'Und jetzt anspannen.'], [PMR_LEAD + 25 * k + 5, k ? 'Und loslassen.' : 'Und loslassen. Spür den Unterschied.']);
+    return { t: g.t, d: PMR_LEAD + 25 * n, k: 'group', g, cues };
+  }), [{ t: PMR_OUT, d: 30, k: 'outro' }]);
   return S(id, title, desc, steps, {
-    pv: { i: 1, t: 3 },
+    pv: { i: 1, t: PMR_LEAD + 3 },
     mount: bodyMount,
     frame(c, st) {
       const s = st.step;
       if (s.k === 'group') {
-        const g = s.g, y = st.t % 25;
+        const g = s.g, tt = st.t - PMR_LEAD;
+        if (tt < 0) {
+          const al = {}, h = ease(st.t / 1.5) * (0.32 + 0.2 * Math.sin(st.t * TAU / 2.4));
+          g.r.forEach(k => { al[k] = h; });
+          bodyDraw(c, BASE, al);
+          return 'Gleich geht es los …';
+        }
+        const y = tt % 25;
         let a, hl, sub;
-        if (y < 5) { a = ease(y / 0.7); hl = 0.88 + 0.12 * Math.sin(st.t * 7.5); sub = 'Anspannen … ' + Math.ceil(5 - y); }
+        if (y < 5) { a = ease(y / 0.7); hl = 0.88 + 0.12 * Math.sin(tt * 7.5); sub = 'Anspannen … ' + Math.ceil(5 - y); }
         else { const r = y - 5; a = 1 - ease(r / 2.5); hl = lerp(1, 0.16, ease(r / 8)); sub = r < 10 ? 'Loslassen. Spür den Unterschied.' : 'Ruhig weiteratmen.'; }
         if (st.live && AU.ready()) {
-          const key = st.i + ':' + Math.floor(st.t / 25) + ':' + (y < 5 ? 't' : 'r');
+          const key = st.i + ':' + Math.floor(tt / 25) + ':' + (y < 5 ? 't' : 'r');
           if (c.sk !== key) { c.sk = key; if (y < 5) AU.tense((5 - y) / st.speed); else AU.release(); }
         }
         const al = {}; g.r.forEach(k => { al[k] = hl; });
@@ -1081,27 +1214,27 @@ const scan2 = scanSess('scan2', 'Vom Kopf zu den Füßen', 'Diesmal wandert das 
   { t: 'Spür jetzt deinen ganzen Körper, vom Kopf bis zu den Füßen.', d: 40, all: 1 }
 ], { i: 3, t: 12 });
 const scan3 = scanSess('scan3', 'Schwere und Wärme', 'Ruhige Sätze, die Arme und Beine schwer und warm werden lassen.', [
-  { t: 'Leg dich bequem hin. Sag dir die Sätze in Gedanken langsam vor.', d: 20 },
-  { t: '„Meine Arme sind ganz schwer.“', d: 40, r: ARMS },
-  { t: '„Meine Beine sind ganz schwer.“', d: 40, r: LEGS },
-  { t: '„Arme und Beine sind angenehm warm.“', d: 40, r: ARMS.concat(LEGS) },
-  { t: '„Mein Bauch ist weich und warm.“', d: 40, r: ['belly', 'pelvis'] },
-  { t: '„Mein Atem fließt ruhig und gleichmäßig.“', d: 40, r: ['chest', 'belly'], breathe: 1 },
-  { t: '„Meine Stirn ist angenehm kühl.“', d: 30, r: ['face'] },
-  { t: '„Ich bin ganz ruhig, schwer und warm.“', d: 40, all: 1 }
+  { t: 'Leg dich bequem hin. Sag dir die Sätze in Gedanken langsam vor.', d: 20, v: 'Leg dich bequem hin und schließ die Augen. Hör die Sätze und sprich sie in Gedanken langsam nach.' },
+  { t: '„Meine Arme sind ganz schwer.“', d: 40, cues: [[15, '„Meine Arme sind ganz schwer.“'], [28, '„Meine Arme sind ganz schwer.“']], r: ARMS },
+  { t: '„Meine Beine sind ganz schwer.“', d: 40, cues: [[15, '„Meine Beine sind ganz schwer.“'], [28, '„Meine Beine sind ganz schwer.“']], r: LEGS },
+  { t: '„Arme und Beine sind angenehm warm.“', d: 40, cues: [[15, '„Arme und Beine sind angenehm warm.“'], [28, '„Arme und Beine sind angenehm warm.“']], r: ARMS.concat(LEGS) },
+  { t: '„Mein Bauch ist weich und warm.“', d: 40, cues: [[15, '„Mein Bauch ist weich und warm.“'], [28, '„Mein Bauch ist weich und warm.“']], r: ['belly', 'pelvis'] },
+  { t: '„Mein Atem fließt ruhig und gleichmäßig.“', d: 40, cues: [[15, '„Mein Atem fließt ruhig und gleichmäßig.“'], [28, '„Mein Atem fließt ruhig und gleichmäßig.“']], r: ['chest', 'belly'], breathe: 1 },
+  { t: '„Meine Stirn ist angenehm kühl.“', d: 30, cues: [[15, '„Meine Stirn ist angenehm kühl.“']], r: ['face'] },
+  { t: '„Ich bin ganz ruhig, schwer und warm.“', d: 40, cues: [[15, '„Ich bin ganz ruhig, schwer und warm.“'], [28, '„Ich bin ganz ruhig, schwer und warm.“']], all: 1 }
 ], { i: 3, t: 12 });
 
 /* ================= Fantasiereisen ================= */
 const meer = S('meer', 'Am Meer', 'Ein Spaziergang am Strand, während langsam die Sonne untergeht.', [
-  { t: 'Schließ die Augen und atme ein paar Mal ruhig aus.', d: 25 },
-  { t: 'Du gehst barfuß an einem warmen Strand entlang. Der Sand ist weich unter deinen Füßen.', d: 35 },
-  { t: 'Die Sonne steht schon tief und taucht alles in ein warmes Licht.', d: 35 },
-  { t: 'Du hörst das Rauschen der Wellen. Sie kommen und gehen, ganz gleichmäßig.', d: 35 },
-  { t: 'Atme mit den Wellen. Mit jeder Welle wirst du ein Stück ruhiger.', d: 40 },
-  { t: 'Du setzt dich in den warmen Sand und schaust aufs Meer.', d: 35 },
-  { t: 'Die Sonne berührt den Horizont. Der Himmel färbt sich orange und rosa.', d: 40 },
-  { t: 'Alles, was heute war, darf jetzt mit der Sonne untergehen.', d: 40 },
-  { t: 'Die ersten Sterne erscheinen. Du bist ruhig und geborgen.', d: 35 },
+  { t: 'Schließ die Augen und atme ein paar Mal ruhig aus.', d: 25, cues: [[12, 'Mit jedem Ausatmen wird dein Körper ein bisschen schwerer.']] },
+  { t: 'Du gehst barfuß an einem warmen Strand entlang. Der Sand ist weich unter deinen Füßen.', d: 35, cues: [[18, 'Bei jedem Schritt sinken deine Füße ein wenig ein.']] },
+  { t: 'Die Sonne steht schon tief und taucht alles in ein warmes Licht.', d: 35, cues: [[18, 'Du spürst die Wärme auf deinem Gesicht.']] },
+  { t: 'Du hörst das Rauschen der Wellen. Sie kommen und gehen, ganz gleichmäßig.', d: 35, cues: [[18, 'Hör ihnen einfach zu.']] },
+  { t: 'Atme mit den Wellen. Mit jeder Welle wirst du ein Stück ruhiger.', d: 40, cues: [[20, 'Die Welle kommt, und du atmest ein. Die Welle geht, und du atmest aus.']] },
+  { t: 'Du setzt dich in den warmen Sand und schaust aufs Meer.', d: 35, cues: [[18, 'Ein kleines Boot zieht langsam am Horizont vorbei.']] },
+  { t: 'Die Sonne berührt den Horizont. Der Himmel färbt sich orange und rosa.', d: 40, cues: [[20, 'Du schaust einfach zu und musst nichts tun.']] },
+  { t: 'Alles, was heute war, darf jetzt mit der Sonne untergehen.', d: 40, cues: [[20, 'Mit jedem Ausatmen lässt du ein bisschen mehr los.']] },
+  { t: 'Die ersten Sterne erscheinen. Du bist ruhig und geborgen.', d: 35, cues: [[18, 'Genieß diese Ruhe noch einen Moment.']] },
   { t: 'Nimm dieses Gefühl mit. Atme tief ein und öffne langsam die Augen.', d: 30 }
 ], {
   pv: { i: 5, t: 10, el: 140 },
@@ -1161,15 +1294,15 @@ const meer = S('meer', 'Am Meer', 'Ein Spaziergang am Strand, während langsam d
 
 const pine = (x, y, s) => 'M' + x + ' ' + (y - 60 * s) + 'l' + 22 * s + ' ' + 26 * s + 'h' + (-9 * s) + 'l' + 17 * s + ' ' + 20 * s + 'h' + (-10 * s) + 'l' + 16 * s + ' ' + 18 * s + 'h' + (-72 * s) + 'l' + 16 * s + ' ' + (-18 * s) + 'h' + (-10 * s) + 'l' + 17 * s + ' ' + (-20 * s) + 'h' + (-9 * s) + 'z';
 const schnee = S('schnee', 'Hütte im Schnee', 'Ein stiller Winterwald und eine warme Hütte mit knisterndem Feuer.', [
-  { t: 'Schließ die Augen. Atme ein paar Mal tief aus.', d: 25 },
-  { t: 'Du stapfst durch frischen Schnee. Es ist still, nur deine Schritte knirschen leise.', d: 35 },
-  { t: 'Schneeflocken tanzen langsam vom Himmel. Die Luft ist kühl und klar.', d: 35 },
-  { t: 'Zwischen den Tannen siehst du eine kleine Hütte. Im Fenster leuchtet warmes Licht.', d: 35 },
-  { t: 'Du gehst hinein. Ein Feuer knistert im Ofen und wärmt dich.', d: 35 },
-  { t: 'Du kuschelst dich in eine weiche Decke und schaust hinaus in den Schnee.', d: 40 },
-  { t: 'Mit jedem Atemzug wird dir wärmer und ruhiger.', d: 35 },
-  { t: 'Draußen fällt der Schnee leise weiter. Hier drinnen bist du sicher und geborgen.', d: 40 },
-  { t: 'Du spürst, wie deine Augen schwer werden.', d: 35 },
+  { t: 'Schließ die Augen. Atme ein paar Mal tief aus.', d: 25, cues: [[12, 'Lass die Schultern sinken und werde ganz ruhig.']] },
+  { t: 'Du stapfst durch frischen Schnee. Es ist still, nur deine Schritte knirschen leise.', d: 35, cues: [[18, 'Deine Jacke hält dich schön warm.']] },
+  { t: 'Schneeflocken tanzen langsam vom Himmel. Die Luft ist kühl und klar.', d: 35, cues: [[18, 'Atme die frische Luft tief ein und langsam wieder aus.']] },
+  { t: 'Zwischen den Tannen siehst du eine kleine Hütte. Im Fenster leuchtet warmes Licht.', d: 35, cues: [[18, 'Langsam gehst du darauf zu.']] },
+  { t: 'Du gehst hinein. Ein Feuer knistert im Ofen und wärmt dich.', d: 35, cues: [[18, 'Hör dem leisen Knistern zu.']] },
+  { t: 'Du kuschelst dich in eine weiche Decke und schaust hinaus in den Schnee.', d: 40, cues: [[20, 'Die Wärme breitet sich in deinem ganzen Körper aus.']] },
+  { t: 'Mit jedem Atemzug wird dir wärmer und ruhiger.', d: 35, cues: [[18, 'Du musst jetzt nichts mehr tun.']] },
+  { t: 'Draußen fällt der Schnee leise weiter. Hier drinnen bist du sicher und geborgen.', d: 40, cues: [[20, 'Genieß die Stille.']] },
+  { t: 'Du spürst, wie deine Augen schwer werden.', d: 35, cues: [[18, 'Alles ist ruhig und gut.']] },
   { t: 'Nimm diese Wärme mit. Atme tief ein und öffne langsam die Augen.', d: 30 }
 ], {
   pv: { i: 4, t: 10, el: 160 },
@@ -1238,13 +1371,13 @@ const schnee = S('schnee', 'Hütte im Schnee', 'Ein stiller Winterwald und eine 
 });
 
 const wiese = S('wiese', 'Sternenwiese', 'Auf einer Sommerwiese liegen und in den Sternenhimmel schauen.', [
-  { t: 'Schließ die Augen und atme ruhig aus.', d: 25 },
-  { t: 'Es ist ein warmer Sommerabend. Du liegst auf einer weichen Wiese.', d: 35 },
-  { t: 'Das Gras duftet, und eine leichte Brise streicht über dich.', d: 35 },
-  { t: 'Über dir öffnet sich ein Himmel voller Sterne.', d: 35 },
-  { t: 'Kleine Glühwürmchen schweben leuchtend durch die Luft.', d: 35 },
-  { t: 'Eine Sternschnuppe zieht vorbei. Du darfst dir etwas wünschen.', d: 40 },
-  { t: 'Mit jedem Atemzug sinkst du tiefer in die weiche Wiese.', d: 40 },
+  { t: 'Schließ die Augen und atme ruhig aus.', d: 25, cues: [[12, 'Spür, wie dein Körper schwer wird.']] },
+  { t: 'Es ist ein warmer Sommerabend. Du liegst auf einer weichen Wiese.', d: 35, cues: [[18, 'Die Wiese trägt dich. Du kannst ganz loslassen.']] },
+  { t: 'Das Gras duftet, und eine leichte Brise streicht über dich.', d: 35, cues: [[18, 'In der Ferne zirpen die Grillen.']] },
+  { t: 'Über dir öffnet sich ein Himmel voller Sterne.', d: 35, cues: [[18, 'Je länger du schaust, desto mehr Sterne siehst du.']] },
+  { t: 'Kleine Glühwürmchen schweben leuchtend durch die Luft.', d: 35, cues: [[18, 'Ihr sanftes Licht kommt und geht, ganz ruhig.']] },
+  { t: 'Eine Sternschnuppe zieht vorbei. Du darfst dir etwas wünschen.', d: 40, cues: [[22, 'Nimm dir Zeit für deinen Wunsch.']] },
+  { t: 'Mit jedem Atemzug sinkst du tiefer in die weiche Wiese.', d: 40, cues: [[20, 'Du bist ganz ruhig und zufrieden.']] },
   { t: 'Nimm diese Ruhe mit. Atme tief ein und öffne langsam die Augen.', d: 30 }
 ], {
   pv: { i: 5, t: 2.9, el: 168 },
@@ -1526,14 +1659,14 @@ function preview(svg, s) {
   s.frame(c, st);
 }
 
-const P = { s: null, c: null, i: 0, t: 0, run: false, done: false, lock: null, snd: -1 };
+const P = { s: null, c: null, i: 0, t: 0, run: false, done: false, lock: null, snd: -1, vo: -1, vc: 0 };
 const ui = { home: $('home'), player: $('player'), svg: $('pvis'), title: $('ptitle'), kind: $('pkind'), meta: $('pmeta'), text: $('ptext'), sub: $('psub'), prog: $('pprog'), play: $('play'), prev: $('prev'), next: $('next'), fast: $('fast') };
 const SLOTS = ['slot-gut', 'slot-weg', 'slot-list'];
 const stepOf = () => P.s.steps[P.i];
 const elapsed = () => P.s.steps.slice(0, P.i).reduce((a, x) => a + x.d, 0) + Math.min(P.t, stepOf().d);
 
 function openSession(s, i, t, keep) {
-  AU.stopBeds();
+  AU.stopBeds(); SP.stop(); P.vo = -1; P.vc = 0;
   P.s = s; P.i = Math.min(i || 0, s.steps.length - 1); P.t = t || 0; P.run = false; P.done = false; P.snd = -1;
   while (ui.svg.firstChild) ui.svg.removeChild(ui.svg.firstChild);
   ui.svg.setAttribute('viewBox', '0 0 360 400');
@@ -1551,7 +1684,7 @@ function openSession(s, i, t, keep) {
 }
 function closeSession() {
   P.run = false; P.s = null; release();
-  AU.stopBeds(); AU.pause();
+  AU.stopBeds(); AU.pause(); SP.stop();
   ui.player.hidden = true; ui.home.hidden = false; $('top').hidden = false;
   window.scrollTo(0, 0);
 }
@@ -1570,6 +1703,11 @@ function showStep() {
 function paint() {
   const s = P.s, st = stepOf();
   if (P.run && !P.done && P.snd !== P.i && AU.ready()) { P.snd = P.i; AU.gong(); }
+  if (P.run && !P.done && !ui.fast.checked && SP.on) {
+    if (P.vo !== P.i) { P.vo = P.i; P.vc = 0; const tx = st.v !== undefined ? st.v : st.t; if (tx) SP.say(tx, P.t < 1 ? 0.8 : 0.3); else SP.stop(); }
+    const cs = st.cues;
+    if (cs) while (P.vc < cs.length && P.t >= cs[P.vc][0]) { const cu = cs[P.vc++]; if (P.t - cu[0] < 2) SP.add(cu[1]); }
+  }
   const inf = info(s, P.i, Math.min(P.t, st.d), elapsed());
   inf.live = P.run && !P.done; inf.speed = ui.fast.checked ? 6 : 1;
   const sub = s.frame(P.c, inf);
@@ -1583,20 +1721,30 @@ function paint() {
 function sync() { ui.play.textContent = P.done ? 'Nochmal' : P.run ? 'Pause' : (P.t > 0 || P.i > 0 ? 'Fortsetzen' : 'Starten'); }
 function keepAwake() { try { if (navigator.wakeLock && !P.lock) navigator.wakeLock.request('screen').then(l => { P.lock = l; }).catch(() => {}); } catch (e) { } }
 function release() { try { if (P.lock) P.lock.release(); } catch (e) { } P.lock = null; }
-function finish() { const was = P.run; P.done = true; P.run = false; P.t = stepOf().d; release(); AU.stopBeds(); if (was) AU.finish(); showStep(); }
+function finish() {
+  const was = P.run; P.done = true; P.run = false; P.t = stepOf().d; release(); AU.stopBeds(); SP.stop();
+  if (was) { AU.finish(); if (!ui.fast.checked) SP.say('Schön, dass du dir die Zeit genommen hast. Gute Nacht.', 2.2); }
+  showStep();
+}
 function next() { if (!P.s || P.done) return; if (P.i < P.s.steps.length - 1) { P.i++; P.t = 0; showStep(); } else finish(); paint(); sync(); }
-function prev() { if (!P.s) return; if (P.done) P.done = false; else if (P.t > 3 || P.i === 0) P.t = 0; else { P.i--; P.t = 0; } showStep(); paint(); sync(); }
+function prev() { if (!P.s) return; P.vo = -1; SP.stop(); if (P.done) P.done = false; else if (P.t > 3 || P.i === 0) P.t = 0; else { P.i--; P.t = 0; } showStep(); paint(); sync(); }
 ui.play.addEventListener('click', () => {
   if (!P.s) return;
-  if (P.done) { AU.unlock(); openSession(P.s, 0, 0, true); P.run = true; keepAwake(); sync(); return; }
+  if (P.done) { AU.unlock(); SP.unlock(); openSession(P.s, 0, 0, true); P.run = true; keepAwake(); sync(); return; }
   P.run = !P.run;
-  if (P.run) { AU.unlock(); keepAwake(); } else { AU.pause(); release(); }
+  if (P.run) { AU.unlock(); SP.unlock(); keepAwake(); } else { AU.pause(); release(); if (SP.busy) P.vo = -1; SP.stop(); }
   sync();
 });
 const sndBtn = $('snd');
-const sndSync = () => { sndBtn.textContent = AU.on ? 'Ton an' : 'Ton aus'; sndBtn.setAttribute('aria-pressed', String(AU.on)); };
+const sndSync = () => { sndBtn.textContent = AU.on ? 'Töne an' : 'Töne aus'; sndBtn.setAttribute('aria-pressed', String(AU.on)); };
 sndBtn.addEventListener('click', () => { AU.setOn(!AU.on); if (AU.on && P.run) AU.unlock(); sndSync(); });
 sndSync();
+const vocBtn = $('voc');
+const vocSync = () => { vocBtn.hidden = !SP.avail(); vocBtn.textContent = SP.on ? 'Stimme an' : 'Stimme aus'; vocBtn.setAttribute('aria-pressed', String(SP.on)); };
+vocBtn.addEventListener('click', () => { SP.setOn(!SP.on); if (SP.on) { SP.unlock(); if (P.run) P.vo = -1; } vocSync(); });
+SP.onchange = vocSync;
+vocSync();
+ui.fast.addEventListener('change', () => { SP.stop(); if (P.s) { P.vo = P.i; P.vc = P.s.steps[P.i].cues ? P.s.steps[P.i].cues.length : 0; } });
 ui.next.addEventListener('click', next);
 ui.prev.addEventListener('click', prev);
 $('back').addEventListener('click', closeSession);
@@ -1629,7 +1777,7 @@ $('ttitle').textContent = todaySess.kind + ': ' + todaySess.title;
 $('tdesc').textContent = todaySess.desc;
 $('tmeta').textContent = todaySess.min + ' Minuten · ' + todaySess.type;
 preview($('tvis'), todaySess);
-$('tstart').addEventListener('click', () => { AU.unlock(); openSession(todaySess); P.run = true; keepAwake(); sync(); });
+$('tstart').addEventListener('click', () => { AU.unlock(); SP.unlock(); openSession(todaySess); P.run = true; keepAwake(); sync(); });
 
 let shown = 0;
 const list = $('week');
